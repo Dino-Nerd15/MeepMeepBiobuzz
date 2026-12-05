@@ -12,6 +12,7 @@ import com.acmerobotics.roadrunner.Pose2dDual;
 import com.acmerobotics.roadrunner.PosePath;
 import com.acmerobotics.roadrunner.PoseVelocity2d;
 import com.acmerobotics.roadrunner.SequentialAction;
+import com.acmerobotics.roadrunner.Trajectory;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.acmerobotics.roadrunner.VelConstraint;
 import com.acmerobotics.roadrunner.ftc.Actions;
@@ -21,6 +22,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Drawing;
@@ -30,6 +32,8 @@ import org.firstinspires.ftc.teamcode.tuning.TuningOpModes;
 
 @Autonomous (name = "BlueGarden")
 public class BlueGarden extends LinearOpMode {
+
+
 
     //Definir Chassis
     DcMotorEx RF;//Control Puerto 2
@@ -49,6 +53,9 @@ public class BlueGarden extends LinearOpMode {
 
 
     double kP = 10.0;
+    double kI = 1.0;
+    double kD = 1.0;
+
     double TOLERANCIA_TICKS = 25;
 
 
@@ -77,7 +84,10 @@ public class BlueGarden extends LinearOpMode {
     @Override
     public void runOpMode() throws InterruptedException {
 
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
+
+        //MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
 
 //Mapear Chassis
@@ -142,6 +152,15 @@ public class BlueGarden extends LinearOpMode {
 
 
 
+
+
+
+
+
+
+
+
+
         waitForStart();
 
 
@@ -174,38 +193,4 @@ public class BlueGarden extends LinearOpMode {
                 .build();
                 Actions.runBlocking(new SequentialAction(path));
 
-
-
-
-
-
-        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        if (TuningOpModes.DRIVE_CLASS.equals(MecanumDrive.class)) {
-           MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
-
-            waitForStart();
-
-            while (opModeIsActive()) {
-                drive.setDrivePowers(new PoseVelocity2d(
-                        new Vector2d(
-                                -gamepad1.left_stick_y,
-                                -gamepad1.left_stick_x
-                        ),
-                        -gamepad1.right_stick_x
-                ));
-
-                drive.updatePoseEstimate();
-
-                Pose2d pose = drive.localizer.getPose();
-                telemetry.addData("x", pose.position.x);
-                telemetry.addData("y", pose.position.y);
-                telemetry.addData("heading (deg)", Math.toDegrees(pose.heading.toDouble()));
-                telemetry.update();
-
-                TelemetryPacket packet = new TelemetryPacket();
-                packet.fieldOverlay().setStroke("#3F51B5");
-                Drawing.drawRobot(packet.fieldOverlay(), pose);
-                FtcDashboard.getInstance().sendTelemetryPacket(packet);
-            }
-        }}}
+        }}

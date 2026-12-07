@@ -49,21 +49,31 @@ public class MeepMeepTesting {
 
 //Biobuzz Auto FRONT-HIVE BLUE
                 //shoot
-                .waitSeconds(5)
+                //.waitSeconds(5)
                 //Alinear
-                .lineToX(-52)
+                //.lineToX(-52)
                 //Pos to intake
-                .strafeTo(new Vector2d(-52,60))
-                .waitSeconds(0.1)
-                .strafeTo(new Vector2d(-63,62))
+                //.strafeTo(new Vector2d(-52,60))
+                //.waitSeconds(0.1)
+                //.strafeTo(new Vector2d(-63,62))
                 //Intake
+                //.waitSeconds(3)
+                //.strafeTo(new Vector2d(33,38))
+                //.turnTo(Math.toRadians(0))
+                //.strafeTo(new Vector2d(60,10))
+                //Intake
+                //.waitSeconds(5)
+                //.strafeTo(new Vector2d(60,10))
+
+//Biobuzz Auto TIP AND PARK
                 .waitSeconds(3)
-                .strafeTo(new Vector2d(33,38))
-                .turnTo(Math.toRadians(0))
-                .strafeTo(new Vector2d(60,10))
-                //Intake
+                //Alinear
+                .lineToX(-60)
                 .waitSeconds(5)
-                .strafeTo(new Vector2d(60,10))
+                .lineToX(-55)
+                .strafeTo(new Vector2d(-55,55))
+                .strafeTo(new Vector2d(30,55))
+
 
 
                 //ShootBlue1fromFlower
@@ -95,6 +105,7 @@ public class MeepMeepTesting {
                 //splineToConstantHeading(newVector2d(0,0),Math.toRadians(0))
                 //splineToLinear(newVector2d(0,0),Math.toRadians(0))
                 //.waitSeconds(5)
+                //shoot.spinUp(3600)
                 .build());
 
 

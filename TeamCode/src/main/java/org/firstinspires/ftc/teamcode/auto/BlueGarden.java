@@ -32,7 +32,7 @@ import org.firstinspires.ftc.teamcode.tuning.TuningOpModes;
 
 @Autonomous (name = "BlueGarden")
 public class BlueGarden extends LinearOpMode {
-//h
+
 
 
     //Definir Chassis
@@ -53,8 +53,6 @@ public class BlueGarden extends LinearOpMode {
 
 
     double kP = 10.0;
-    double kI = 1.0;
-    double kD = 1.0;
 
     double TOLERANCIA_TICKS = 25;
 
@@ -126,16 +124,16 @@ public class BlueGarden extends LinearOpMode {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
-        LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
 
-        LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
         Pose2d beginPose = new Pose2d (new Vector2d(-62, 8), (Math.toRadians(0)));
@@ -180,7 +178,8 @@ public class BlueGarden extends LinearOpMode {
                 //Alinear
                 .lineToX(-52)
                 //Pos to intake
-                .strafeTo(new Vector2d(-52,83))
+                .strafeTo(new Vector2d(-52,60))
+                .waitSeconds(0.1)
                 .strafeTo(new Vector2d(-63,62))
                 //Intake
                 .waitSeconds(3)

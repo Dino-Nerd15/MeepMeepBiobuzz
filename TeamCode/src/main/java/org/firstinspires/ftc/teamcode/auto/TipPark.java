@@ -80,15 +80,7 @@ public class TipPark extends LinearOpMode {
 
     }
 
-    class ShootPollen implements Action {
-        private boolean init = false;
-        public boolean run(@NonNull TelemetryPacket packet){
-            if (!init){
-                shootReset.reset();
-                init =true;
-            }
-        }
-    }
+
 
     @Override
     public void runOpMode() throws InterruptedException {

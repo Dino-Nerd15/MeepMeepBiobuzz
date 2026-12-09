@@ -35,7 +35,7 @@ public class Albertorta extends OpMode {
 
 
     double RPM_POLLEN = 3980;
-    double RPM_NECTAR = 5500;
+    double RPM_NECTAR = 4000;
 
 
     double kP = 10.0;
@@ -130,23 +130,23 @@ public class Albertorta extends OpMode {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
-        LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //7LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
 
-        LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        //RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
         //IMU mapear y direccionar
         imu = hardwareMap.get(IMU.class, "imu");//mapear
         MyParameters = new IMU.Parameters(new RevHubOrientationOnRobot(//direccionar
-                RevHubOrientationOnRobot.LogoFacingDirection.LEFT,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP)
+                RevHubOrientationOnRobot.LogoFacingDirection.UP,
+                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)
         );
         imu.initialize(MyParameters);//Establece que la posición actual es la posición incial frontal
 
@@ -180,7 +180,7 @@ public class Albertorta extends OpMode {
 
         //variables a gamepad,
         drive = gamepad1.left_stick_y;
-        strafe = gamepad1.left_stick_x;
+        strafe = -gamepad1.left_stick_x;
         turn = gamepad1.right_stick_x;
 
 
@@ -271,10 +271,23 @@ public class Albertorta extends OpMode {
 
 
         //Nectar
-        if(gamepad2.y){
-            shooterNectar.setVelocity(velNectar);}
+        if(gamepad2.yWasPressed()){
+            shootReset.reset();
+           }
+        if (gamepad2.y){
+            shooterNectar.setVelocity(velNectar);
+            if (shootReset.seconds()>=2.85){
+                intake.setVelocity(312*26);
+            }
+        }
         else {
             shooterNectar.setPower(0);}
+
+
+
+
+
+
 
 
         //intake
@@ -291,8 +304,12 @@ public class Albertorta extends OpMode {
         else {
             intake.setPower(0);}
 
-
-        flower=hardwareMap.get(CRServo.class,"flower");
+        if (gamepad2.a){
+            flower.setPower(1);
+        }
+        else {
+            flower.setPower(0);
+        }
 
 
         //  telemetry.addData("RF Revs: ", getMotorRevsfromRF());

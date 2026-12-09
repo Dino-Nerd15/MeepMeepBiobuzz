@@ -58,13 +58,13 @@ public final class MecanumDrive {
         // TODO: fill in these values based on
         //   see https://ftc-docs.firstinspires.org/en/latest/programming_resources/imu/imu.html?highlight=imu#physical-hub-mounting
         public RevHubOrientationOnRobot.LogoFacingDirection logoFacingDirection =
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
+                RevHubOrientationOnRobot.LogoFacingDirection.UP;
         public RevHubOrientationOnRobot.UsbFacingDirection usbFacingDirection =
-                RevHubOrientationOnRobot.UsbFacingDirection.UP;
+                RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
         // drive model parameters 0.024555569765955
         public double inPerTick = 0.0301;
-        public double lateralInPerTick = 0.0146;
+        public double lateralInPerTick = 0.0350;
         public double trackWidthTicks = 1277.33988929499; //1302.1381156000175
 
         // feedforward parameters (in tick units)
@@ -83,7 +83,7 @@ public final class MecanumDrive {
 
         // path controller gains
         public double axialGain = 0.5; //20.0
-        public double lateralGain = 2; //0.5
+        public double lateralGain = -2; //0.5
         public double headingGain = 0.7; // shared with turn //0.5
 
         public double axialVelGain = 0; //0.00001

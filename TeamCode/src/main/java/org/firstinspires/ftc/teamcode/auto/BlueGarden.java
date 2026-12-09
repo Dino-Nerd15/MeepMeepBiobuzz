@@ -7,6 +7,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Arclength;
+import com.acmerobotics.roadrunner.InstantFunction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Pose2dDual;
 import com.acmerobotics.roadrunner.PosePath;
@@ -48,7 +49,7 @@ public class BlueGarden extends LinearOpMode {
     DcMotorEx intake;
 
 
-    double RPM_POLLEN = 4300;
+    double RPM_POLLEN = 4000;
     double RPM_NECTAR = 5500;
 
 
@@ -168,27 +169,66 @@ public class BlueGarden extends LinearOpMode {
         rpmMotor(shooterNectar);
         rpmMotor(shooterPollen);
 
+        class ShootP implements InstantFunction{
+            @Override
+            public void run(){
+                shootReset.reset();
+                shooterPollen.setVelocity(velPollen);
+                if (shootReset.seconds()>=2.85){
+                    intake.setVelocity(312*26);
+                }
+                if (shootReset.seconds()>=7){
+                    intake.setVelocity(0);
+                    shooterPollen.setVelocity(0);
+                }
+            }
+        }
+        class Intake implements InstantFunction{
+            @Override
+            public void run(){
+                    intake.setVelocity(312*26);
 
-                //GARDEN
+            }
+        }
+
+        class StopShootP implements InstantFunction{
+            @Override
+            public void run(){
+                shooterPollen.setVelocity(0);
+
+            }
+        }
+        class StopIntake implements InstantFunction{
+            @Override
+            public void run(){
+                intake.setVelocity(0);
+
+            }
+        }
+
+        //GARDEN
 
 //Biobuzz Auto FRONT-HIVE BLUE
                 //shoot
         Action path = drive.actionBuilder(beginPose)
-                .waitSeconds(5)
+
+
                 //Alinear
-                .lineToX(-52)
-                //Pos to intake
-                .strafeTo(new Vector2d(-52,60))
-                .waitSeconds(0.1)
-                .strafeTo(new Vector2d(-63,62))
-                //Intake
+                .lineToX(-60)
+                .stopAndAdd(new ShootP())
                 .waitSeconds(3)
-                .strafeTo(new Vector2d(33,38))
-                .turnTo(Math.toRadians(0))
-                .strafeTo(new Vector2d(60,10))
-                //Intake
-                .waitSeconds(5)
-                .strafeTo(new Vector2d(60,10))
+                .stopAndAdd(new Intake())
+                .waitSeconds(2)
+                .stopAndAdd(new StopShootP())
+                .stopAndAdd(new StopIntake())
+                .lineToX(-55)
+                .setTangent(Math.toRadians(90))
+                .lineToY(62)
+                .setTangent(Math.toRadians(0))
+                //.strafeTo(new Vector2d(-55,62))
+                .lineToX(-62)
+                .waitSeconds(3)
+                .strafeTo(new Vector2d(30,38))
                 .build();
                 Actions.runBlocking(new SequentialAction(path));
 

@@ -34,16 +34,23 @@ public class Albertorta extends OpMode {
     CRServo flower;
 
 
-    double RPM_POLLEN = 3980;
-    double RPM_NECTAR = 4000;
-
-
-    double kP = 10.0;
-    double TOLERANCIA_TICKS = 25;
-
+    public static double RPM_POLLEN = 3980;
+    public static double RPM_NECTAR = 4000;
 
     final double TICKS_POR_REV = 28;
     final double RPM_MAX_MOTOR = 6000;
+
+    // PIDF Shooter POLLEN
+    public static double kP_POLLEN = 10.0;
+    public static double kI_POLLEN = 0.0;
+    public static double kD_POLLEN = 0.0;
+    public static double kF_POLLEN = 11.70; // Base: 32767.0 / (6000 * 28 / 60)
+
+    // PIDF Shooter NECTAR
+    public static double kP_NECTAR = 10.0;
+    public static double kI_NECTAR = 0.0;
+    public static double kD_NECTAR = 0.0;
+    public static double kF_NECTAR = 11.70; // Base: 32767.0 / (6000 * 28 / 60)
 
 
     ElapsedTime shootReset=new ElapsedTime();
@@ -79,14 +86,12 @@ public class Albertorta extends OpMode {
     private double ticksPerRevfromLF;
     private double ticksPerRevfromLB;
 
-
     double rpmATicks(double rpm) {
         return rpm * TICKS_POR_REV / 60.0;
     }
-    void rpmMotor(DcMotorEx motor){
-        double maxTicks = rpmATicks(RPM_MAX_MOTOR);
-        motor.setVelocityPIDFCoefficients(kP, 0 , 0, 32767.0/maxTicks);
-
+    void PIDF(DcMotorEx motor, double p, double i, double d, double f){
+        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setVelocityPIDFCoefficients(p, i, d, f);
     }
 
     @Override
@@ -130,16 +135,16 @@ public class Albertorta extends OpMode {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
-        //LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        //7LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        //RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        //RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
 
-        //LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        //RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
         //IMU mapear y direccionar
@@ -148,17 +153,14 @@ public class Albertorta extends OpMode {
                 RevHubOrientationOnRobot.LogoFacingDirection.UP,
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD)
         );
-        imu.initialize(MyParameters);//Establece que la posición actual es la posición incial frontal
+        imu.initialize(MyParameters);//Configura la orientación del Hub
+        imu.resetYaw();
 
 
         InitYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
 
-
-
-
-
-
-
+        PIDF(shooterPollen, kP_POLLEN, kI_POLLEN, kD_POLLEN, kF_POLLEN);
+        PIDF(shooterNectar, kP_NECTAR, kI_NECTAR, kD_NECTAR, kF_NECTAR);
 
 
 
@@ -171,6 +173,7 @@ public class Albertorta extends OpMode {
         //  ticksPerRevfromLB= LB.getMotorType().getTicksPerRev();
 
         shootReset.reset();
+
     }
 
 
@@ -178,14 +181,19 @@ public class Albertorta extends OpMode {
     public void loop(){
 
 
+        if (gamepad1.aWasPressed()){
+            imu.resetYaw();
+            InitYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        }
+
         //variables a gamepad,
         drive = gamepad1.left_stick_y;
         strafe = -gamepad1.left_stick_x;
         turn = gamepad1.right_stick_x;
 
 
-        Angle=imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-        ZerodYaw=-InitYaw-imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        Angle = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        ZerodYaw = Angle;
 
 
         double Theta;
@@ -194,7 +202,7 @@ public class Albertorta extends OpMode {
 
 
         Theta = Math.atan2(drive, strafe)*180/Math.PI;
-        Real_Theta = (360-ZerodYaw)+Theta;
+        Real_Theta = Theta - Angle;
         Power = Math.hypot(drive, strafe);
 
 
@@ -212,13 +220,6 @@ public class Albertorta extends OpMode {
         double RBpwr = Range.clip((Power * Cos/MaxCosSin - turn), -1,1);
         double LFpwr = Range.clip(-(Power * Sin/MaxCosSin + turn), -1,1);
         double LBpwr = Range.clip((Power * Cos/MaxCosSin + turn), -1,1);
-
-
-
-
-        if (gamepad1.a){
-            InitYaw = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
-        }
 
 
         if (gamepad1.right_bumper) {
@@ -246,63 +247,48 @@ public class Albertorta extends OpMode {
         double velPollen = rpmATicks(RPM_POLLEN);
         double velNectar = rpmATicks(RPM_NECTAR);
 
-        rpmMotor(shooterNectar);
-        rpmMotor(shooterPollen);
+        boolean activarIntake = false;
 
+        // Pollen
         if (gamepad2.bWasPressed()){
             shootReset.reset();
         }
         if(gamepad2.b){
-
             shooterPollen.setVelocity(velPollen);
-            if (shootReset.seconds()>=2.85){
-                intake.setVelocity(312*26);
-            }
-            else {
-                intake.setVelocity(0);
+            if (shootReset.seconds() >= 2.85){
+                activarIntake = true;
             }
         }
         else {
-            shooterPollen.setPower(0);}
+            shooterPollen.setPower(0);
+        }
 
 
-
-
-
-
-        //Nectar
+        // Nectar
         if(gamepad2.yWasPressed()){
             shootReset.reset();
-           }
+        }
         if (gamepad2.y){
             shooterNectar.setVelocity(velNectar);
-            if (shootReset.seconds()>=2.85){
-                intake.setVelocity(312*26);
+            if (shootReset.seconds() >= 2.85){
+                activarIntake = true;
             }
         }
         else {
-            shooterNectar.setPower(0);}
+            shooterNectar.setPower(0);
+        }
 
 
-
-
-
-
-
-
-        //intake
-        if(gamepad2.dpad_up && shootReset.seconds()>=2.85){
-            intake.setVelocity(312*26);}
-
-        else {
-            intake.setPower(0);}
-
-
-        //intake out
+        // Intake unificado
         if (gamepad2.dpad_down){
-            intake.setPower(-1);}
+            intake.setPower(-1);
+        }
+        else if ((gamepad2.dpad_up && shootReset.seconds() >= 2.85) || activarIntake){
+            intake.setVelocity(312 * 26);
+        }
         else {
-            intake.setPower(0);}
+            intake.setPower(0);
+        }
 
         if (gamepad2.a){
             flower.setPower(1);
@@ -323,8 +309,12 @@ public class Albertorta extends OpMode {
         // telemetry.addData("LF Revs/Minute:",this::getRevsfromLF);
         //telemetry.addData("LB Revs/Minute:",this::getRevsfromLB);
         //telemetry.addData("Adjusted Yaw", AjustedYaw);
-        telemetry.addData("yaw", imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS));
+        telemetry.addData("yaw (deg)", Angle);
         telemetry.addData("InitYaw", InitYaw);
+        telemetry.addData("Pollen RPM", shooterPollen.getVelocity() * 60.0 / TICKS_POR_REV);
+        telemetry.addData("Nectar RPM", shooterNectar.getVelocity() * 60.0 / TICKS_POR_REV);
+        telemetry.addData("Pollen Vel / Obj (ticks/s)", "%.0f / %.0f", shooterPollen.getVelocity(), velPollen);
+        telemetry.addData("Nectar Vel / Obj (ticks/s)", "%.0f / %.0f", shooterNectar.getVelocity(), velNectar);
 
 
         telemetry.update();

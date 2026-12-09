@@ -221,15 +221,38 @@ public class BlueGarden extends LinearOpMode {
                 .waitSeconds(2)
                 .stopAndAdd(new StopShootP())
                 .stopAndAdd(new StopIntake())
+                //Primer tip completo
+
                 .lineToX(-55)
                 .setTangent(Math.toRadians(90))
                 .lineToY(62)
                 .setTangent(Math.toRadians(0))
-                //.strafeTo(new Vector2d(-55,62))
                 .lineToX(-62)
+                .stopAndAdd(new Intake())
+                //Intake garden
+
+                .lineToX(-40)
+                .setTangent(Math.toRadians(90))
+                .lineToY(40)
+                .turnTo(Math.toRadians(180))
+                .setTangent(Math.toRadians(0))
+                .lineToX(50)
+                .setTangent(Math.toRadians(90))
+                .lineToY(8)
+                .setTangent(Math.toRadians(0))
+                .lineToX(62)
+                .stopAndAdd(new ShootP())
                 .waitSeconds(3)
-                .strafeTo(new Vector2d(30,38))
+                .stopAndAdd(new Intake())
+                .waitSeconds(2)
+                .stopAndAdd(new StopShootP())
+                .stopAndAdd(new StopIntake())
+                //2do shoot completo
+
+
+
+
                 .build();
-                Actions.runBlocking(new SequentialAction(path));
+        Actions.runBlocking(new SequentialAction(path));
 
         }}

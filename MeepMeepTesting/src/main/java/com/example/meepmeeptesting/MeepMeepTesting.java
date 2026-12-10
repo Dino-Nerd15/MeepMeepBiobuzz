@@ -66,25 +66,23 @@ public class MeepMeepTesting {
                 //.strafeTo(new Vector2d(60,10))
 
 //Biobuzz Auto TIP AND PARK
-                //.waitSeconds(3)
+                .waitSeconds(3)
                 //Alinear
-                //.lineToX(-60)
-                //.waitSeconds(5)
-                //.lineToX(-55)
-                //.setTangent(Math.toRadians(90))
-                //.lineToY(62)
-                //.setTangent(Math.toRadians(0))
+                .lineToX(-60)
+                .waitSeconds(5)
+                .lineToX(-55)
+                .setTangent(Math.toRadians(90))
+                .lineToY(62)
+                .setTangent(Math.toRadians(0))
                 //.strafeTo(new Vector2d(-55,62))
-                //.lineToX(-62)
-                //.waitSeconds(3)
-                //.lineToX(-55)
-                //.setTangent(90)
-                //.lineToY(38)
-                //.waitSeconds(0.01)
-                //.setTangent(0)
-                //.lineToX(50)
-
-
+                .lineToX(-62)
+                .waitSeconds(3)
+                .lineToX(-55)
+                .setTangent(90)
+                .lineToY(38)
+                .waitSeconds(0.01)
+                .setTangent(0)
+                .lineToX(50)
 
 
 

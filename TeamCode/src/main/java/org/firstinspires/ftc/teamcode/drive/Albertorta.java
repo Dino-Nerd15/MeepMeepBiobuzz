@@ -20,6 +20,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 public class Albertorta extends OpMode {
 
 
+    boolean Encoder;
+
     //Definir Chassis
     DcMotorEx RF;//Control Puerto 2
     DcMotorEx RB;//Control Puerto 3
@@ -135,16 +137,7 @@ public class Albertorta extends OpMode {
         intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
 
-        LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-
-        LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
 
         //IMU mapear y direccionar
@@ -179,6 +172,28 @@ public class Albertorta extends OpMode {
 
     @Override
     public void loop(){
+
+
+        if ((gamepad1.backWasPressed()) && (Encoder=true)) {
+
+
+            LF.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            LB.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            RF.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            RB.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        } else if ((gamepad1.backWasPressed()) && (Encoder=false)) {
+            LF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            LB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            RF.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            RB.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+
+            LF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            LB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            RF.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+            RB.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        }
 
 
         if (gamepad1.aWasPressed()){
@@ -239,15 +254,10 @@ public class Albertorta extends OpMode {
 
 
         //Mecanismos
-        //Pollen
-
-
-
-
         double velPollen = rpmATicks(RPM_POLLEN);
         double velNectar = rpmATicks(RPM_NECTAR);
 
-        boolean activarIntake = false;
+
 
         // Pollen
         if (gamepad2.bWasPressed()){
@@ -256,7 +266,7 @@ public class Albertorta extends OpMode {
         if(gamepad2.b){
             shooterPollen.setVelocity(velPollen);
             if (shootReset.seconds() >= 2.85){
-                activarIntake = true;
+                intake.setVelocity(312*26);
             }
         }
         else {
@@ -264,26 +274,41 @@ public class Albertorta extends OpMode {
         }
 
 
-        // Nectar
+
+//Nectar
         if(gamepad2.yWasPressed()){
             shootReset.reset();
         }
         if (gamepad2.y){
             shooterNectar.setVelocity(velNectar);
-            if (shootReset.seconds() >= 2.85){
-                activarIntake = true;
+            if (shootReset.seconds()>=2.85){
+                intake.setVelocity(312*26);
             }
         }
         else {
-            shooterNectar.setPower(0);
+            shooterNectar.setPower(0);}
+
+
+//Nectar
+        if(gamepad2.yWasPressed()){
+            shootReset.reset();
         }
+        if (gamepad2.y){
+            shooterNectar.setVelocity(velNectar);
+            if (shootReset.seconds()>=2.85){
+                intake.setVelocity(312*26);
+            }
+        }
+        else {
+            shooterNectar.setPower(0);}
 
 
-        // Intake unificado
+
+
         if (gamepad2.dpad_down){
             intake.setPower(-1);
         }
-        else if ((gamepad2.dpad_up && shootReset.seconds() >= 2.85) || activarIntake){
+        else if ((gamepad2.dpad_up && shootReset.seconds() >= 2.85) ){
             intake.setVelocity(312 * 26);
         }
         else {
@@ -315,8 +340,11 @@ public class Albertorta extends OpMode {
         telemetry.addData("Nectar RPM", shooterNectar.getVelocity() * 60.0 / TICKS_POR_REV);
         telemetry.addData("Pollen Vel / Obj (ticks/s)", "%.0f / %.0f", shooterPollen.getVelocity(), velPollen);
         telemetry.addData("Nectar Vel / Obj (ticks/s)", "%.0f / %.0f", shooterNectar.getVelocity(), velNectar);
-
-
+        telemetry.addData("RF", RFpwr);
+        telemetry.addData("RB", RBpwr);
+        telemetry.addData("LF", LFpwr);
+        telemetry.addData("LB", LBpwr);
+        telemetry.addData("Encoder", Encoder);
         telemetry.update();
 
 

@@ -131,7 +131,7 @@ public class MeepMeepTesting {
                 .setTangent(Math.toRadians(90))
                 .lineToY(55)
                 .setTangent(Math.toRadians(0))
-                .lineToX(30)
+                .lineToX(29)
                 .build());
 
 

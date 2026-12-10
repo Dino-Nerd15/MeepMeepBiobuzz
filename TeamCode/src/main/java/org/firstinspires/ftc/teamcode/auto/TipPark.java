@@ -7,6 +7,7 @@ import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Action;
 import com.acmerobotics.roadrunner.Arclength;
+import com.acmerobotics.roadrunner.InstantFunction;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Pose2dDual;
 import com.acmerobotics.roadrunner.PosePath;
@@ -140,7 +141,10 @@ public class TipPark extends LinearOpMode {
 
 
         Pose2d beginPose = new Pose2d (new Vector2d(-62, 8), (Math.toRadians(0)));
+        Pose2d secundaryPose = new Pose2d (new Vector2d(-55, 55), (Math.toRadians(0)));
         MecanumDrive drive = new MecanumDrive(hardwareMap, beginPose);
+        MecanumDrive drive2 = new MecanumDrive(hardwareMap, secundaryPose);
+
         //MecanumDrive drive = new MecanumDrive(hardwareMap, new Pose2d(0, 0, 0));
 
 
@@ -161,34 +165,72 @@ public class TipPark extends LinearOpMode {
         rpmMotor(shooterNectar);
         rpmMotor(shooterPollen);
 
+        class ShootP implements InstantFunction {
+            @Override
+            public void run(){
+                shootReset.reset();
+                shooterPollen.setVelocity(velPollen);
+                if (shootReset.seconds()>=2.85){
+                    intake.setVelocity(312*26);
+                }
+                if (shootReset.seconds()>=7){
+                    intake.setVelocity(0);
+                    shooterPollen.setVelocity(0);
+                }
+            }}
 
-        //GARDEN
+            class Intake implements InstantFunction{
+                @Override
+                public void run(){
+                    intake.setVelocity(312*26);
+
+                }
+            }
+
+            class StopShootP implements InstantFunction{
+                @Override
+                public void run(){
+                    shooterPollen.setVelocity(0);
+
+                }
+            }
+            class StopIntake implements InstantFunction{
+                @Override
+                public void run(){
+                    intake.setVelocity(0);
+
+                }
+            }
+
+
+
+            //GARDEN
 
 //Biobuzz Auto FRONT-HIVE BLUE
         //shoot
+
+
         Action path = drive.actionBuilder(beginPose)
-                .waitSeconds(3)
                 //Alinear
                 .lineToX(-60)
                 //Disparar pollen
+                .stopAndAdd(new ShootP())
+                .waitSeconds(3)
+                .stopAndAdd(new Intake())
+                .waitSeconds(2)
+                .stopAndAdd(new StopShootP())
+                .stopAndAdd(new StopIntake())
                 //Parquear
+                .setTangent(Math.toRadians(0))
                 .lineToX(-55)
-                .strafeTo(new Vector2d(-55, 55))
-                .strafeTo(new Vector2d(30, 55))
+                .setTangent(Math.toRadians(90))
+                .lineToY(55)
+                .build();
+        Action Park = drive2.actionBuilder(secundaryPose)
+                .lineToX(30)
                 .build();
 
-        waitForStart();
-        if (isStopRequested()) return;
-
-        Actions.runBlocking(path);
-
-        // Telemetria: se muestra cuando la ruta termina
-        drive.updatePoseEstimate();
-        telemetry.addData("x", drive.localizer.getPose().position.x);
-        telemetry.addData("y", drive.localizer.getPose().position.y);
-        telemetry.addData("heading", Math.toDegrees(drive.localizer.getPose().heading.toDouble()));
-        telemetry.update();
-        sleep(5000);
+        Actions.runBlocking(new SequentialAction(path,Park));
 
 
     }}

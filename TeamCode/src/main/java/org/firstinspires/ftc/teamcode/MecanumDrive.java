@@ -61,10 +61,10 @@ public final class MecanumDrive {
                 RevHubOrientationOnRobot.LogoFacingDirection.UP;
         public RevHubOrientationOnRobot.UsbFacingDirection usbFacingDirection =
                 RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
-//
+        //
         // drive model parameters 0.024555569765955
-        public double inPerTick = 0.0295;
-        public double lateralInPerTick = 0.0146;
+        public double inPerTick = 0.0230;
+        public double lateralInPerTick = 0.0170;
         public double trackWidthTicks = 1277.33988929499; //1302.1381156000175
 
         // feedforward parameters (in tick units)
@@ -83,11 +83,11 @@ public final class MecanumDrive {
 
         // path controller gains
         public double axialGain = 5; //20.0
-        public double lateralGain = -0.5; //0.5
+        public double lateralGain = 0.5;
         public double headingGain = 0.7; // shared with turn //0.5
 
         public double axialVelGain = 0.0001; //0.00001
-        public double lateralVelGain = 0; //0.01
+        public double lateralVelGain = 0.01; //0.01
         public double headingVelGain = 0; // shared with turn //0.01
     }
 
@@ -228,10 +228,10 @@ public final class MecanumDrive {
 
         // TODO: make sure your config has motors with these names (or change them)
         //   see https://ftc-docs.firstinspires.org/en/latest/hardware_and_software_configuration/configuring/index.html
-        leftFront = hardwareMap.get(DcMotorEx.class, "RF");
-        leftBack = hardwareMap.get(DcMotorEx.class, "RB");
-        rightBack = hardwareMap.get(DcMotorEx.class, "LF");
-        rightFront = hardwareMap.get(DcMotorEx.class, "LB");
+        leftFront = hardwareMap.get(DcMotorEx.class, "RB");
+        leftBack = hardwareMap.get(DcMotorEx.class, "RF");
+        rightBack = hardwareMap.get(DcMotorEx.class, "LB");
+        rightFront = hardwareMap.get(DcMotorEx.class, "LF");
 
         leftFront.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftBack.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);

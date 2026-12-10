@@ -120,6 +120,18 @@ public class MeepMeepTesting {
                 //splineToLinear(newVector2d(0,0),Math.toRadians(0))
                 //.waitSeconds(5)
                 //shoot.spinUp(3600)
+
+                .lineToX(-60)
+                //Disparar pollen
+                .waitSeconds(3)
+                .waitSeconds(2)
+                //Parquear
+                .setTangent(Math.toRadians(0))
+                .lineToX(-55)
+                .setTangent(Math.toRadians(90))
+                .lineToY(55)
+                .setTangent(Math.toRadians(0))
+                .lineToX(30)
                 .build());
 
 

@@ -177,7 +177,7 @@ public class BlueGarden extends LinearOpMode {
                 if (shootReset.seconds()>=2.85){
                     intake.setVelocity(312*26);
                 }
-                if (shootReset.seconds()>=7){
+                if (shootReset.seconds()>=8){
                     intake.setVelocity(0);
                     shooterPollen.setVelocity(0);
                 }
